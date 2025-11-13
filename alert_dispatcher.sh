@@ -1,36 +1,17 @@
 #!/bin/bash
 
-##############################################################################
-# Alert Dispatcher Script
-# 
-# This script fetches active alerts from Prometheus API and logs them locally.
-# It simulates an alert dispatch system by querying Prometheus alerts endpoint
-# and writing structured logs to a file.
-#
-# Usage: ./alert_dispatcher.sh [OPTIONS]
-# Options:
-#   -h, --host      Prometheus host (default: localhost)
-#   -p, --port      Prometheus port (default: 9090)
-#   -i, --interval  Check interval in seconds (default: 30)
-#   -l, --log       Log file path (default: ./alerts.log)
-#   -o, --once      Run once and exit (default: false, runs continuously)
-##############################################################################
-
-# Default configuration
 PROMETHEUS_HOST="${PROMETHEUS_HOST:-localhost}"
 PROMETHEUS_PORT="${PROMETHEUS_PORT:-9090}"
 CHECK_INTERVAL=30
 LOG_FILE="./alerts.log"
 RUN_ONCE=false
 
-# Color codes for terminal output
 RED='\033[0;31m'
 YELLOW='\033[1;33m'
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
-# Parse command line arguments
 while [[ $# -gt 0 ]]; do
   case $1 in
     -h|--host)
@@ -73,7 +54,7 @@ done
 
 PROMETHEUS_URL="http://${PROMETHEUS_HOST}:${PROMETHEUS_PORT}"
 
-# Function to log messages
+# log messages
 log_message() {
   local level="$1"
   local message="$2"
@@ -81,7 +62,7 @@ log_message() {
   echo "[${timestamp}] [${level}] ${message}" | tee -a "$LOG_FILE"
 }
 
-# Function to check if Prometheus is reachable
+# check if Prometheus is reachable
 check_prometheus() {
   if curl -s -f "${PROMETHEUS_URL}/-/healthy" > /dev/null 2>&1; then
     return 0
@@ -90,11 +71,11 @@ check_prometheus() {
   fi
 }
 
-# Function to fetch and process alerts
+# fetch and process alerts
 fetch_alerts() {
   local timestamp=$(date '+%Y-%m-%d %H:%M:%S')
   
-  # Fetch alerts from Prometheus API
+  # Fetch alerts from Prometheus
   local response=$(curl -s "${PROMETHEUS_URL}/api/v1/alerts")
   
   if [[ $? -ne 0 ]]; then
@@ -116,7 +97,7 @@ fetch_alerts() {
     return 1
   fi
   
-  # Get alerts data
+  # Get alerts
   local alerts=$(echo "$response" | jq -r '.data.alerts')
   local alert_count=$(echo "$alerts" | jq '. | length')
   
@@ -126,7 +107,7 @@ fetch_alerts() {
     return 0
   fi
   
-  # Process each alert
+  # Process alert
   echo -e "${YELLOW}[${timestamp}] Found ${alert_count} active alert(s)${NC}"
   log_message "INFO" "Found ${alert_count} active alert(s)"
   
@@ -187,7 +168,7 @@ EOF
   return 0
 }
 
-# Function to fetch alert rules
+# fetch alert rules
 fetch_alert_rules() {
   local response=$(curl -s "${PROMETHEUS_URL}/api/v1/rules?type=alert")
   
@@ -211,7 +192,7 @@ fetch_alert_rules() {
   return 0
 }
 
-# Main execution
+# Main
 main() {
   echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
   echo -e "${BLUE}   Alert Dispatcher - Prometheus Alert Monitor${NC}"

@@ -123,14 +123,6 @@ The dashboard includes:
 9. **Node Memory Usage** - Host system memory
 10. **Requests by Status Code** - Pie chart of HTTP statuses
 
-### Importing Dashboard
-
-The dashboard is automatically provisioned on startup. To manually import:
-
-1. Open Grafana at http://localhost:3000
-2. Login with admin/admin
-3. Go to Dashboards → Import
-4. Upload `grafana-dashboard.json`
 
 ## 🚨 Alert Rules
 
@@ -262,10 +254,8 @@ observability-stack/
 
 ### View Logs
 ```bash
-# All services
 docker-compose logs -f
 
-# Specific service
 docker-compose logs -f prometheus
 docker-compose logs -f app
 docker-compose logs -f grafana
@@ -288,7 +278,6 @@ docker-compose up -d --build app
 
 ### Clean Up
 ```bash
-# Stop and remove containers, networks, volumes
 docker-compose down -v
 ```
 
@@ -318,10 +307,8 @@ docker-compose down -v
 
 ### Service Won't Start
 ```bash
-# Check for port conflicts
 sudo lsof -i :5000 -i :9090 -i :3000 -i :9100
 
-# Check container logs
 docker-compose logs <service-name>
 ```
 
@@ -353,7 +340,7 @@ curl http://localhost:9090/api/v1/alerts | jq
 Edit `prometheus.yml`:
 ```yaml
 global:
-  scrape_interval: 30s  # Change from 15s to 30s
+  scrape_interval: 30s
 ```
 
 ### Add New Alert Rule
@@ -374,7 +361,7 @@ Edit `alert.rules.yml`:
 docker-compose exec grafana grafana-cli admin reset-admin-password newpassword
 ```
 
-## 🎯 Learning Objectives Achieved
+## 🎯 Objectives Achieved
 
 ✅ Docker Compose multi-service orchestration  
 ✅ Prometheus metrics collection and scraping  
@@ -386,26 +373,15 @@ docker-compose exec grafana grafana-cli admin reset-admin-password newpassword
 ✅ API integration (Prometheus alerts API)  
 ✅ Log aggregation and structured logging  
 
-## 📚 Additional Resources
-
-- [Prometheus Documentation](https://prometheus.io/docs/)
-- [Grafana Documentation](https://grafana.com/docs/)
-- [Node Exporter Guide](https://github.com/prometheus/node_exporter)
-- [Prometheus Client Python](https://github.com/prometheus/client_python)
-- [PromQL Basics](https://prometheus.io/docs/prometheus/latest/querying/basics/)
 
 ## 🤝 Contributing
 
 Feel free to submit issues and enhancement requests!
 
-## 📄 License
-
-MIT License - see LICENSE file for details
 
 ## 👤 Author
 
-Created as part of observability and monitoring learning project.
+Created as part of CUET ETETELEVERSE AI Avengers Preliminary Round.
 
 ---
 
-**Happy Monitoring! 📊🚀**
