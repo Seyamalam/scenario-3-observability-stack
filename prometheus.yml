@@ -1,0 +1,41 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'observability-stack'
+
+# Alertmanager configuration (optional, for now we'll query alerts via API)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+# Load alert rules
+rule_files:
+  - '/etc/prometheus/alert.rules.yml'
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          instance: 'prometheus'
+
+  # Demo application
+  - job_name: 'demo-app'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['app:5000']
+        labels:
+          instance: 'demo-app'
+          environment: 'local'
+
+  # Node Exporter for system metrics
+  - job_name: 'node-exporter'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          instance: 'node-exporter'
